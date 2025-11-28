@@ -291,7 +291,8 @@ export function clusterByDBSCAN(
   );
 
   // DBSCAN implementation
-  const labels: number[] = new Array(sortedEvents.length).fill(-1); // -1 = noise
+  // Use undefined for unvisited, -1 for noise, >= 0 for cluster ID
+  const labels: (number | undefined)[] = new Array(sortedEvents.length).fill(undefined);
   let clusterId = 0;
 
   const rangeQuery = (pointIndex: number): number[] => {
@@ -312,21 +313,22 @@ export function clusterByDBSCAN(
       const neighborIndex = neighbors[i];
 
       if (labels[neighborIndex] === -1) {
-        // Was noise, now part of cluster
+        // Was noise, now border point of this cluster
         labels[neighborIndex] = id;
       }
 
-      if (labels[neighborIndex] !== -1) {
-        // Already processed
+      if (labels[neighborIndex] !== undefined) {
+        // Already visited (either noise converted to border, or already in a cluster)
         i++;
         continue;
       }
 
+      // Unvisited point - assign to cluster and potentially expand
       labels[neighborIndex] = id;
       const newNeighbors = rangeQuery(neighborIndex);
 
       if (newNeighbors.length >= minPoints) {
-        // Add new neighbors to expand
+        // This is a core point, add its neighbors to expand
         neighbors.push(...newNeighbors.filter((n) => !neighbors.includes(n)));
       }
 
@@ -336,7 +338,7 @@ export function clusterByDBSCAN(
 
   // Main DBSCAN loop
   for (let i = 0; i < sortedEvents.length; i++) {
-    if (labels[i] !== -1) continue; // Already processed
+    if (labels[i] !== undefined) continue; // Already visited
 
     const neighbors = rangeQuery(i);
 
@@ -353,13 +355,14 @@ export function clusterByDBSCAN(
   let noiseCount = 0;
 
   for (let i = 0; i < sortedEvents.length; i++) {
-    if (labels[i] === -1) {
+    const label = labels[i];
+    if (label === -1 || label === undefined) {
       noiseCount++;
     } else {
-      if (!clusterMap.has(labels[i])) {
-        clusterMap.set(labels[i], []);
+      if (!clusterMap.has(label)) {
+        clusterMap.set(label, []);
       }
-      clusterMap.get(labels[i])!.push(sortedEvents[i]);
+      clusterMap.get(label)!.push(sortedEvents[i]);
     }
   }
 
