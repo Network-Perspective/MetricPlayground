@@ -47,7 +47,7 @@ export function SingleUserPlayground() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header 
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           Single User Playground
@@ -55,7 +55,7 @@ export function SingleUserPlayground() {
         <p className="text-gray-600 mt-1">
           Explore how different email patterns affect the CV-of-gaps batching metric
         </p>
-      </div>
+      </div>*/}
 
       {/* Controls Panel */}
       <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
