@@ -1,21 +1,24 @@
 import { useState, useEffect } from "react";
-import { ScenarioType, UserDayData, GapStats } from "../logic/types";
+import { ScenarioType, UserDayData, AllMetrics } from "../logic/types";
 import {
   getScenario,
   getScenarioName,
   getScenarioDescription,
 } from "../logic/scenarios";
-import { computeGapStats } from "../logic/metric";
-import { MetricSummaryCard } from "./MetricSummaryCard";
+import { computeAllMetrics } from "../logic/metric";
+import { MetricComparisonCard } from "./MetricComparisonCard";
 import { TimelineChart } from "./TimelineChart";
 import { GapsTable } from "./GapsTable";
+import { ClusterDetailsTable } from "./ClusterDetailsTable";
 
 export function SingleUserPlayground() {
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioType>("three-tight-clusters");
   const [totalEmails, setTotalEmails] = useState(30);
+  const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
+  const [idealClusters, setIdealClusters] = useState(2); // Ideal number of clusters
   const [userData, setUserData] = useState<UserDayData | null>(null);
-  const [stats, setStats] = useState<GapStats | null>(null);
+  const [metrics, setMetrics] = useState<AllMetrics | null>(null);
 
   // Available scenarios
   const scenarios: ScenarioType[] = [
@@ -27,16 +30,16 @@ export function SingleUserPlayground() {
     "high-volume-clusters",
   ];
 
-  // Regenerate data when scenario or email count changes
+  // Regenerate data when scenario, email count, threshold, or ideal clusters change
   useEffect(() => {
     const newUserData = getScenario(selectedScenario, "User A", totalEmails);
     setUserData(newUserData);
-    setStats(computeGapStats(newUserData));
-  }, [selectedScenario, totalEmails]);
+    setMetrics(computeAllMetrics(newUserData, threshold, idealClusters));
+  }, [selectedScenario, totalEmails, threshold, idealClusters]);
 
   const handleRecalculate = () => {
     if (userData) {
-      setStats(computeGapStats(userData));
+      setMetrics(computeAllMetrics(userData, threshold, idealClusters));
     }
   };
 
@@ -104,6 +107,66 @@ export function SingleUserPlayground() {
           </div>
         </div>
 
+        {/* Clustering Configuration */}
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Clustering Threshold Slider */}
+          <div>
+            <label
+              htmlFor="threshold"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Clustering Threshold: {threshold} minutes
+            </label>
+            <input
+              id="threshold"
+              type="range"
+              min="5"
+              max="60"
+              step="5"
+              value={threshold}
+              onChange={(e) => setThreshold(parseInt(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>5 min</span>
+              <span>60 min</span>
+            </div>
+            <p className="text-xs text-gray-600 mt-2">
+              Emails separated by more than {threshold} minutes will be in separate clusters.
+            </p>
+          </div>
+
+          {/* Ideal Clusters Slider */}
+          <div>
+            <label
+              htmlFor="idealClusters"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Ideal Number of Clusters: {idealClusters}
+            </label>
+            <input
+              id="idealClusters"
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={idealClusters}
+              onChange={(e) => setIdealClusters(parseInt(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>1</span>
+              <span>2</span>
+              <span>3</span>
+              <span>4</span>
+              <span>5</span>
+            </div>
+            <p className="text-xs text-gray-600 mt-2">
+              Target number of email batches per day. Score: 100% at ideal, 85% at +1, 50% at +2, 20% at +3.
+            </p>
+          </div>
+        </div>
+
         {/* Scenario Description */}
         <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded">
           <p className="text-sm text-blue-900">
@@ -123,19 +186,28 @@ export function SingleUserPlayground() {
       </div>
 
       {/* Display Panels */}
-      {userData && stats && (
+      {userData && metrics && (
         <>
-          {/* Metric Summary */}
-          <MetricSummaryCard stats={stats} emailCount={userData.events.length} />
+          {/* Metric Comparison */}
+          <MetricComparisonCard metrics={metrics} emailCount={userData.events.length} />
 
           {/* Timeline Chart */}
           {userData.events.length > 0 && (
             <TimelineChart events={userData.events} />
           )}
 
+          {/* Cluster Details Tables */}
+          {metrics.thresholdClustering.clusterCount > 0 && (
+            <ClusterDetailsTable clusterStats={metrics.thresholdClustering} />
+          )}
+
+          {metrics.dbscanClustering.clusterCount > 0 && (
+            <ClusterDetailsTable clusterStats={metrics.dbscanClustering} />
+          )}
+
           {/* Gaps Table */}
           {userData.events.length > 0 && (
-            <GapsTable events={userData.events} stats={stats} />
+            <GapsTable events={userData.events} stats={metrics.cvGaps} />
           )}
         </>
       )}

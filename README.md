@@ -21,9 +21,11 @@ The metric calculates the **Coefficient of Variation** (CV) of time gaps between
 ### Single User Playground
 - Test 6 predefined scenarios demonstrating different email patterns
 - Adjust total email count interactively
+- **Adjust clustering threshold** (5-60 minutes, default: 15 minutes)
+- **Adjust ideal cluster count** (1-5 clusters, default: 2)
 - View metric calculations in real-time
 - See visual timeline of email sending patterns
-- Examine detailed gaps table
+- Examine detailed gaps table and cluster breakdowns
 
 ### Group View
 - Simulate anonymized groups (3-10 users)
@@ -170,16 +172,39 @@ The codebase is structured to easily add new metrics for comparison:
 - Export data functionality
 - More sophisticated visualization options
 
-## Known Metric Weaknesses
+## Clustering Metrics
 
-This prototype intentionally includes scenarios that demonstrate weaknesses in the CV-of-gaps metric:
+The app now includes **two clustering-based metrics** that address the weaknesses of CV-of-gaps:
 
-1. **One perfect batch** → incorrectly scores as CV=0
-2. **Very few emails** → edge case produces misleading CV=0
+### Threshold-Based Clustering
+- Emails separated by more than the threshold (default: 15 minutes) are in separate clusters
+- Simple and intuitive
+- **Adjustable scoring**: Set your ideal cluster count (default: 2)
+  - At or below ideal: 100% score
+  - 1 above ideal: 85% score
+  - 2 above ideal: 50% score
+  - 3 above ideal: 20% score
+
+### DBSCAN Clustering
+- Density-based clustering that automatically detects natural groupings
+- Handles "noise" emails (outliers sent outside main batches)
+- Uses the same ideal cluster count for scoring
+- More sophisticated than threshold-based
+
+### Adjustable Parameters
+- **Threshold** (5-60 minutes, default: 15): How far apart emails must be to form separate clusters
+- **Ideal Clusters** (1-5, default: 2): Your target number of email batches per day
+
+## Known CV-of-Gaps Weaknesses
+
+The CV-of-gaps metric has several weaknesses that the clustering metrics fix:
+
+1. **One perfect batch** → CV=0 ⚠️ vs Clustering=1.0 ✓
+2. **Very few emails** → CV=0 ⚠️ vs Clustering=1.0 ✓
 3. **Volume dependency** → same pattern with more emails produces different CV
 4. **Cannot distinguish structured batching from random chaos** with similar gap distributions
 
-These are documented in the scenario descriptions and help evaluate whether alternative metrics would be more appropriate.
+These are documented in the scenario descriptions and the side-by-side comparison clearly shows where clustering metrics perform better.
 
 ## License
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { GroupPattern, UserDayData } from "../logic/types";
+import { GroupPattern, UserDayData, AllMetrics } from "../logic/types";
 import { generateGroupData } from "../logic/scenarios";
-import { computeGroupStats } from "../logic/metric";
+import { computeAllMetrics } from "../logic/metric";
 import {
   BarChart,
   Bar,
@@ -10,12 +10,14 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Cell,
+  Legend,
 } from "recharts";
 
 export function GroupView() {
   const [nUsers, setNUsers] = useState(5);
   const [pattern, setPattern] = useState<GroupPattern>("mixed");
+  const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
+  const [idealClusters, setIdealClusters] = useState(2); // Ideal number of clusters
   const [groupData, setGroupData] = useState<UserDayData[] | null>(null);
 
   const handleGenerate = () => {
@@ -23,21 +25,21 @@ export function GroupView() {
     setGroupData(data);
   };
 
-  const groupStats = groupData ? computeGroupStats(groupData) : null;
+  // Compute all metrics for each user
+  const userMetrics: Array<{ userId: string; metrics: AllMetrics; emailCount: number }> =
+    groupData?.map((userDay) => ({
+      userId: userDay.userId,
+      metrics: computeAllMetrics(userDay, threshold, idealClusters),
+      emailCount: userDay.events.length,
+    })) ?? [];
 
-  // Prepare chart data
-  const chartData = groupStats?.userStats.map((u) => ({
+  // Prepare chart data with all three metrics
+  const chartData = userMetrics.map((u) => ({
     userId: u.userId,
-    cv: u.stats.cv ?? 0,
-  })) ?? [];
-
-  // Color bars based on CV value
-  const getBarColor = (cv: number | null) => {
-    if (cv === null) return "#9ca3af";
-    if (cv >= 1.5) return "#10b981"; // green
-    if (cv >= 0.8) return "#f59e0b"; // yellow
-    return "#ef4444"; // red
-  };
+    cv: u.metrics.cvGaps.normalizedScore ?? 0,
+    threshold: u.metrics.thresholdClustering.score,
+    dbscan: u.metrics.dbscanClustering.score,
+  }));
 
   return (
     <div className="space-y-6">
@@ -98,6 +100,60 @@ export function GroupView() {
           </div>
         </div>
 
+        {/* Clustering Configuration */}
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Clustering Threshold */}
+          <div>
+            <label
+              htmlFor="groupThreshold"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Threshold: {threshold} minutes
+            </label>
+            <input
+              id="groupThreshold"
+              type="range"
+              min="5"
+              max="60"
+              step="5"
+              value={threshold}
+              onChange={(e) => setThreshold(parseInt(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>5</span>
+              <span>60</span>
+            </div>
+          </div>
+
+          {/* Ideal Clusters */}
+          <div>
+            <label
+              htmlFor="groupIdealClusters"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Ideal Clusters: {idealClusters}
+            </label>
+            <input
+              id="groupIdealClusters"
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={idealClusters}
+              onChange={(e) => setIdealClusters(parseInt(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>1</span>
+              <span>2</span>
+              <span>3</span>
+              <span>4</span>
+              <span>5</span>
+            </div>
+          </div>
+        </div>
+
         {/* Generate Button */}
         <div className="mt-4">
           <button
@@ -110,37 +166,14 @@ export function GroupView() {
       </div>
 
       {/* Group Results */}
-      {groupStats && (
+      {userMetrics.length > 0 && (
         <>
           {/* Group-Level Statistics */}
           <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
             <h2 className="text-lg font-semibold mb-4">Group Statistics</h2>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center">
-                <p className="text-sm text-gray-600">Mean CV</p>
-                <p className="text-2xl font-bold text-gray-800">
-                  {groupStats.meanCV?.toFixed(2) ?? "N/A"}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-sm text-gray-600">Median CV</p>
-                <p className="text-2xl font-bold text-gray-800">
-                  {groupStats.medianCV?.toFixed(2) ?? "N/A"}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-sm text-gray-600">Min CV</p>
-                <p className="text-2xl font-bold text-gray-800">
-                  {groupStats.minCV?.toFixed(2) ?? "N/A"}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-sm text-gray-600">Max CV</p>
-                <p className="text-2xl font-bold text-gray-800">
-                  {groupStats.maxCV?.toFixed(2) ?? "N/A"}
-                </p>
-              </div>
+            <div className="text-sm text-gray-600 mb-4">
+              Showing aggregate stats for {userMetrics.length} users
             </div>
           </div>
 
@@ -162,15 +195,15 @@ export function GroupView() {
                       CV Score
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Normalized (0-1)
+                      Threshold
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Status
+                      DBSCAN
                     </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {groupStats.userStats.map((user) => (
+                  {userMetrics.map((user) => (
                     <tr key={user.userId} className="hover:bg-gray-50">
                       <td className="px-4 py-2 whitespace-nowrap font-medium text-gray-800">
                         {user.userId}
@@ -179,31 +212,13 @@ export function GroupView() {
                         {user.emailCount}
                       </td>
                       <td className="px-4 py-2 whitespace-nowrap font-semibold text-gray-800">
-                        {user.stats.cv?.toFixed(2) ?? "N/A"}
+                        {user.metrics.cvGaps.normalizedScore?.toFixed(2) ?? "N/A"}
                       </td>
-                      <td className="px-4 py-2 whitespace-nowrap text-gray-600">
-                        {user.stats.normalizedScore?.toFixed(2) ?? "N/A"}
+                      <td className="px-4 py-2 whitespace-nowrap font-semibold text-gray-800">
+                        {user.metrics.thresholdClustering.score.toFixed(2)}
                       </td>
-                      <td className="px-4 py-2 whitespace-nowrap">
-                        {user.stats.cv !== null ? (
-                          user.stats.cv >= 1.5 ? (
-                            <span className="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800">
-                              Good
-                            </span>
-                          ) : user.stats.cv >= 0.8 ? (
-                            <span className="px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800">
-                              Moderate
-                            </span>
-                          ) : (
-                            <span className="px-2 py-1 text-xs font-medium rounded bg-red-100 text-red-800">
-                              Poor
-                            </span>
-                          )
-                        ) : (
-                          <span className="px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800">
-                            N/A
-                          </span>
-                        )}
+                      <td className="px-4 py-2 whitespace-nowrap font-semibold text-gray-800">
+                        {user.metrics.dbscanClustering.score.toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -214,7 +229,7 @@ export function GroupView() {
 
           {/* Distribution Chart */}
           <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-semibold mb-4">CV Score Distribution</h2>
+            <h2 className="text-lg font-semibold mb-4">Metric Score Distribution</h2>
 
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
@@ -224,16 +239,14 @@ export function GroupView() {
                   label={{ value: "User", position: "insideBottom", offset: -10 }}
                 />
                 <YAxis
-                  label={{ value: "CV Score", angle: -90, position: "insideLeft" }}
+                  domain={[0, 1]}
+                  label={{ value: "Score (0-1)", angle: -90, position: "insideLeft" }}
                 />
-                <Tooltip
-                  formatter={(value: number) => [value.toFixed(2), "CV"]}
-                />
-                <Bar dataKey="cv" radius={[8, 8, 0, 0]}>
-                  {chartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={getBarColor(entry.cv)} />
-                  ))}
-                </Bar>
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="cv" name="CV (Normalized)" fill="#3b82f6" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="threshold" name="Threshold" fill="#10b981" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="dbscan" name="DBSCAN" fill="#f59e0b" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
