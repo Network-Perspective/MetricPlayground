@@ -19,10 +19,13 @@ The metric calculates the **Coefficient of Variation** (CV) of time gaps between
 ## Features
 
 ### Single User Playground
-- Test 6 predefined scenarios demonstrating different email patterns
+- Test 8 predefined scenarios demonstrating different email patterns:
+  - Three, Four, and Five Tight Clusters
+  - Constant Checker, One Morning Burst, Two Emails Only
+  - Random Chaos, High Volume Clusters
 - Adjust total email count interactively
 - **Adjust clustering threshold** (5-60 minutes, default: 15 minutes)
-- **Adjust ideal cluster count** (1-5 clusters, default: 2)
+- **Adjust ideal cluster count** (1-5 clusters, default: 3)
 - View metric calculations in real-time
 - See visual timeline of email sending patterns
 - Examine detailed gaps table and cluster breakdowns

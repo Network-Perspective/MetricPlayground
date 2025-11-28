@@ -19,6 +19,8 @@ export interface GapStats {
 
 export type ScenarioType =
   | "three-tight-clusters"
+  | "four-tight-clusters"
+  | "five-tight-clusters"
   | "constant-checker"
   | "one-morning-burst"
   | "two-emails-only"

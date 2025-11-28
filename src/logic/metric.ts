@@ -152,7 +152,7 @@ function calculateClusterScore(clusterCount: number, idealClusters: number): num
 export function clusterByThreshold(
   events: EmailEvent[],
   thresholdMinutes: number = 15,
-  idealClusters: number = 2
+  idealClusters: number = 3
 ): ClusterStats {
   // Sort events by timestamp
   const sortedEvents = [...events].sort(
@@ -264,7 +264,7 @@ export function clusterByDBSCAN(
   events: EmailEvent[],
   epsilon: number = 15, // minutes
   minPoints: number = 2,
-  idealClusters: number = 2
+  idealClusters: number = 3
 ): ClusterStats {
   // Sort events by timestamp
   const sortedEvents = [...events].sort(
@@ -444,7 +444,7 @@ export function clusterByDBSCAN(
 export function computeAllMetrics(
   userDay: UserDayData,
   thresholdMinutes: number = 15,
-  idealClusters: number = 2
+  idealClusters: number = 3
 ): AllMetrics {
   return {
     cvGaps: computeGapStats(userDay),

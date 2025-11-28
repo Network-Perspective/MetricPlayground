@@ -16,13 +16,15 @@ export function SingleUserPlayground() {
     useState<ScenarioType>("three-tight-clusters");
   const [totalEmails, setTotalEmails] = useState(30);
   const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
-  const [idealClusters, setIdealClusters] = useState(2); // Ideal number of clusters
+  const [idealClusters, setIdealClusters] = useState(3); // Ideal number of clusters
   const [userData, setUserData] = useState<UserDayData | null>(null);
   const [metrics, setMetrics] = useState<AllMetrics | null>(null);
 
   // Available scenarios
   const scenarios: ScenarioType[] = [
     "three-tight-clusters",
+    "four-tight-clusters",
+    "five-tight-clusters",
     "constant-checker",
     "one-morning-burst",
     "two-emails-only",
@@ -162,7 +164,7 @@ export function SingleUserPlayground() {
               <span>5</span>
             </div>
             <p className="text-xs text-gray-600 mt-2">
-              Target number of email batches per day. Score: 100% at ideal, 85% at +1, 50% at +2, 20% at +3.
+              Target number of email batches per day. Score: 100% at ideal, 85% at +1, 50% at +2, 20% at +3. Default: 3.
             </p>
           </div>
         </div>

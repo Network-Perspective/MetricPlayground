@@ -17,7 +17,7 @@ export function GroupView() {
   const [nUsers, setNUsers] = useState(5);
   const [pattern, setPattern] = useState<GroupPattern>("mixed");
   const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
-  const [idealClusters, setIdealClusters] = useState(2); // Ideal number of clusters
+  const [idealClusters, setIdealClusters] = useState(3); // Ideal number of clusters
   const [groupData, setGroupData] = useState<UserDayData[] | null>(null);
 
   const handleGenerate = () => {

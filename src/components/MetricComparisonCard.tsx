@@ -16,20 +16,20 @@ export function MetricComparisonCard({
   const hasThresholdData = thresholdClustering.clusterCount > 0;
   const hasDBSCANData = dbscanClustering.clusterCount > 0;
 
-  // Helper to get color based on score
+  // Helper to get color based on score (0-1 scale)
   const getScoreColor = (score: number | null) => {
     if (score === null) return "text-gray-700 bg-gray-50 border-gray-200";
-    if (score >= 1.0) return "text-green-700 bg-green-50 border-green-200";
+    if (score >= 0.85) return "text-green-700 bg-green-50 border-green-200";
     if (score >= 0.5) return "text-yellow-700 bg-yellow-50 border-yellow-200";
     return "text-red-700 bg-red-50 border-red-200";
   };
 
-  // Helper to get interpretation
+  // Helper to get interpretation (0-1 scale)
   const getInterpretation = (score: number | null) => {
     if (score === null) return "No data";
-    if (score >= 1.0) return "Perfect";
-    if (score >= 0.5) return "Moderate";
-    return "Poor";
+    if (score >= 0.85) return "Good batching";
+    if (score >= 0.5) return "Moderate batching";
+    return "Poor batching";
   };
 
   // Find best metric
@@ -68,16 +68,16 @@ export function MetricComparisonCard({
 
           {hasCVData ? (
             <>
-              <div className={`border rounded p-3 mb-3 ${getScoreColor(cvGaps.cv)}`}>
-                <div className="text-2xl font-bold">{cvGaps.cv?.toFixed(2)}</div>
-                <div className="text-xs mt-1">{getInterpretation(cvGaps.cv)}</div>
+              <div className={`border rounded p-3 mb-3 ${getScoreColor(cvGaps.normalizedScore)}`}>
+                <div className="text-2xl font-bold">{cvGaps.normalizedScore?.toFixed(2)}</div>
+                <div className="text-xs mt-1">{getInterpretation(cvGaps.normalizedScore)}</div>
               </div>
 
               <div className="space-y-2 text-sm">
                 <div>
-                  <span className="text-gray-600">Normalized:</span>
+                  <span className="text-gray-600">Raw CV:</span>
                   <span className="ml-2 font-semibold">
-                    {cvGaps.normalizedScore?.toFixed(2)}
+                    {cvGaps.cv?.toFixed(2)}
                   </span>
                 </div>
                 <div>
