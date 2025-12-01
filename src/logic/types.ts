@@ -2,6 +2,7 @@ export type Timestamp = Date;
 
 export interface EmailEvent {
   timestamp: Timestamp;
+  event_id?: string; // Optional: for real data, groups multi-recipient messages
 }
 
 export interface UserDayData {
@@ -14,7 +15,7 @@ export interface GapStats {
   meanGap: number | null;
   sdGap: number | null;
   cv: number | null;
-  normalizedScore: number | null; // 0-1 scale for visualization
+  normalizedScore: number | null; // 0-100 scale for visualization
 }
 
 export type ScenarioType =
@@ -25,9 +26,10 @@ export type ScenarioType =
   | "one-morning-burst"
   | "two-emails-only"
   | "random-chaos"
-  | "high-volume-clusters";
+  | "high-volume-clusters"
+  | "real-data";
 
-export type GroupPattern = "all_batched" | "mixed" | "random";
+export type GroupPattern = "all_batched" | "mixed" | "random" | "real-data";
 
 // Clustering-based metrics
 
@@ -44,7 +46,7 @@ export interface ClusterStats {
   algorithm: "threshold" | "dbscan";
 
   // Metrics
-  score: number; // 0-1, where 1-2 clusters = perfect (1.0)
+  score: number; // 0-100, where ideal clusters = perfect (100)
   noiseEmailCount?: number; // For DBSCAN
 
   // Analysis

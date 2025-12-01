@@ -23,9 +23,9 @@ function getBaseDate(): Date {
  */
 export function scenarioThreeTightClusters(
   userId: string,
-  totalEmails = 30
+  totalMessages = 30
 ): UserDayData {
-  const perCluster = Math.max(1, Math.floor(totalEmails / 3));
+  const perCluster = Math.max(1, Math.floor(totalMessages / 3));
   const base = getBaseDate();
 
   // Cluster centers in minutes from 6:00 AM
@@ -35,7 +35,7 @@ export function scenarioThreeTightClusters(
   const events = [];
   for (let c = 0; c < centers.length; c++) {
     for (let i = 0; i < perCluster; i++) {
-      // Tight spacing: 1-2 minutes between emails within cluster
+      // Tight spacing: 1-2 minutes between messages within cluster
       const offset = centers[c] + i * 1.5;
       events.push({ timestamp: minutesToDate(base, offset) });
     }
@@ -50,9 +50,9 @@ export function scenarioThreeTightClusters(
  */
 export function scenarioFourTightClusters(
   userId: string,
-  totalEmails = 40
+  totalMessages = 40
 ): UserDayData {
-  const perCluster = Math.max(1, Math.floor(totalEmails / 4));
+  const perCluster = Math.max(1, Math.floor(totalMessages / 4));
   const base = getBaseDate();
 
   // Cluster centers in minutes from 6:00 AM
@@ -62,7 +62,7 @@ export function scenarioFourTightClusters(
   const events = [];
   for (let c = 0; c < centers.length; c++) {
     for (let i = 0; i < perCluster; i++) {
-      // Tight spacing: 1-2 minutes between emails within cluster
+      // Tight spacing: 1-2 minutes between messages within cluster
       const offset = centers[c] + i * 1.5;
       events.push({ timestamp: minutesToDate(base, offset) });
     }
@@ -77,9 +77,9 @@ export function scenarioFourTightClusters(
  */
 export function scenarioFiveTightClusters(
   userId: string,
-  totalEmails = 50
+  totalMessages = 50
 ): UserDayData {
-  const perCluster = Math.max(1, Math.floor(totalEmails / 5));
+  const perCluster = Math.max(1, Math.floor(totalMessages / 5));
   const base = getBaseDate();
 
   // Cluster centers in minutes from 6:00 AM
@@ -89,7 +89,7 @@ export function scenarioFiveTightClusters(
   const events = [];
   for (let c = 0; c < centers.length; c++) {
     for (let i = 0; i < perCluster; i++) {
-      // Tight spacing: 1-2 minutes between emails within cluster
+      // Tight spacing: 1-2 minutes between messages within cluster
       const offset = centers[c] + i * 1.5;
       events.push({ timestamp: minutesToDate(base, offset) });
     }
@@ -99,23 +99,23 @@ export function scenarioFiveTightClusters(
 }
 
 /**
- * Constant checker - emails spread evenly throughout the day
+ * Constant checker - messages spread evenly throughout the day
  * Should produce low CV (bad score)
  * This represents the behavior we want to discourage
  */
 export function scenarioConstantChecker(
   userId: string,
-  totalEmails = 30
+  totalMessages = 30
 ): UserDayData {
   const base = getBaseDate();
   const events = [];
 
-  // Spread emails from 9:00 AM (180 min) to 5:00 PM (660 min)
+  // Spread messages from 9:00 AM (180 min) to 5:00 PM (660 min)
   const startMin = 180;
   const endMin = 660;
-  const interval = (endMin - startMin) / (totalEmails - 1);
+  const interval = (endMin - startMin) / (totalMessages - 1);
 
-  for (let i = 0; i < totalEmails; i++) {
+  for (let i = 0; i < totalMessages; i++) {
     const offset = startMin + i * interval;
     events.push({ timestamp: minutesToDate(base, offset) });
   }
@@ -124,23 +124,23 @@ export function scenarioConstantChecker(
 }
 
 /**
- * One morning burst - all emails in one tight cluster, then silence
+ * One morning burst - all messages in one tight cluster, then silence
  * DEMONSTRATES METRIC WEAKNESS: Will score as CV=0 (looks bad) even though
  * this is excellent batching behavior
  */
 export function scenarioOneMorningBurst(
   userId: string,
-  totalEmails = 20
+  totalMessages = 20
 ): UserDayData {
   const base = getBaseDate();
   const events = [];
 
-  // All emails from 9:00-9:45 AM with even spacing
+  // All messages from 9:00-9:45 AM with even spacing
   const startMin = 180; // 9:00 AM
   const durationMin = 45;
-  const interval = durationMin / (totalEmails - 1);
+  const interval = durationMin / (totalMessages - 1);
 
-  for (let i = 0; i < totalEmails; i++) {
+  for (let i = 0; i < totalMessages; i++) {
     const offset = startMin + i * interval;
     events.push({ timestamp: minutesToDate(base, offset) });
   }
@@ -149,7 +149,7 @@ export function scenarioOneMorningBurst(
 }
 
 /**
- * Only two emails sent, hours apart
+ * Only two messages sent, hours apart
  * DEMONSTRATES METRIC WEAKNESS: Single gap means SD=0, so CV=0
  * This is actually great batching but scores as worst possible
  */
@@ -157,7 +157,7 @@ export function scenarioTwoEmailsOnly(userId: string): UserDayData {
   const base = getBaseDate();
   const events = [];
 
-  // One email at 9:00 AM, another at 4:00 PM
+  // One message at 9:00 AM, another at 4:00 PM
   events.push({ timestamp: minutesToDate(base, 180) }); // 9:00 AM
   events.push({ timestamp: minutesToDate(base, 600) }); // 4:00 PM
 
@@ -165,12 +165,12 @@ export function scenarioTwoEmailsOnly(userId: string): UserDayData {
 }
 
 /**
- * Random chaos - emails at random times throughout the day
+ * Random chaos - messages at random times throughout the day
  * Some clusters might form by chance
  */
 export function scenarioRandomChaos(
   userId: string,
-  totalEmails = 30
+  totalMessages = 30
 ): UserDayData {
   const base = getBaseDate();
   const events = [];
@@ -180,7 +180,7 @@ export function scenarioRandomChaos(
   const endMin = 720; // 6:00 PM
 
   const times: number[] = [];
-  for (let i = 0; i < totalEmails; i++) {
+  for (let i = 0; i < totalMessages; i++) {
     const randomMin = startMin + Math.random() * (endMin - startMin);
     times.push(randomMin);
   }
@@ -196,15 +196,15 @@ export function scenarioRandomChaos(
 }
 
 /**
- * High volume in clusters - same 3 clusters as "ideal" but 10x more emails
- * DEMONSTRATES METRIC WEAKNESS: More emails in same pattern produces
+ * High volume in clusters - same 3 clusters as "ideal" but 10x more messages
+ * DEMONSTRATES METRIC WEAKNESS: More messages in same pattern produces
  * different CV score, violating volume independence requirement
  */
 export function scenarioHighVolumeClusters(
   userId: string,
-  totalEmails = 90
+  totalMessages = 90
 ): UserDayData {
-  const perCluster = Math.max(1, Math.floor(totalEmails / 3));
+  const perCluster = Math.max(1, Math.floor(totalMessages / 3));
   const base = getBaseDate();
 
   const centers = [60, 300, 540];
@@ -212,7 +212,7 @@ export function scenarioHighVolumeClusters(
   const events = [];
   for (let c = 0; c < centers.length; c++) {
     for (let i = 0; i < perCluster; i++) {
-      // Very tight spacing: 1 minute between emails
+      // Very tight spacing: 1 minute between messages
       const offset = centers[c] + i;
       events.push({ timestamp: minutesToDate(base, offset) });
     }
@@ -223,36 +223,42 @@ export function scenarioHighVolumeClusters(
 
 /**
  * Get scenario by type
+ * Note: For 'real-data' scenario, use getRealUserData() directly from realData.ts
  */
 export function getScenario(
   scenarioType: ScenarioType,
   userId: string,
-  totalEmails?: number
+  totalMessages?: number
 ): UserDayData {
   switch (scenarioType) {
     case "three-tight-clusters":
-      return scenarioThreeTightClusters(userId, totalEmails);
+      return scenarioThreeTightClusters(userId, totalMessages);
     case "four-tight-clusters":
-      return scenarioFourTightClusters(userId, totalEmails);
+      return scenarioFourTightClusters(userId, totalMessages);
     case "five-tight-clusters":
-      return scenarioFiveTightClusters(userId, totalEmails);
+      return scenarioFiveTightClusters(userId, totalMessages);
     case "constant-checker":
-      return scenarioConstantChecker(userId, totalEmails);
+      return scenarioConstantChecker(userId, totalMessages);
     case "one-morning-burst":
-      return scenarioOneMorningBurst(userId, totalEmails);
+      return scenarioOneMorningBurst(userId, totalMessages);
     case "two-emails-only":
       return scenarioTwoEmailsOnly(userId);
     case "random-chaos":
-      return scenarioRandomChaos(userId, totalEmails);
+      return scenarioRandomChaos(userId, totalMessages);
     case "high-volume-clusters":
-      return scenarioHighVolumeClusters(userId, totalEmails);
+      return scenarioHighVolumeClusters(userId, totalMessages);
+    case "real-data":
+      // Real data should be loaded directly using getRealUserData()
+      // Return empty data as placeholder
+      return { userId: "real-data", events: [] };
     default:
-      return scenarioThreeTightClusters(userId, totalEmails);
+      return scenarioThreeTightClusters(userId, totalMessages);
   }
 }
 
 /**
  * Generate group data with multiple users following different patterns
+ * Note: For 'real-data' pattern, use getAllRealUsersData() directly from realData.ts
  */
 export function generateGroupData(
   nUsers: number,
@@ -301,6 +307,11 @@ export function generateGroupData(
       }
       break;
 
+    case "real-data":
+      // Real data should be loaded using getAllRealUsersData()
+      // Return empty array as placeholder
+      return [];
+
     default:
       // Default to all batched
       for (let i = 0; i < nUsers; i++) {
@@ -334,6 +345,8 @@ export function getScenarioName(scenarioType: ScenarioType): string {
       return "Random Chaos";
     case "high-volume-clusters":
       return "High Volume Clusters";
+    case "real-data":
+      return "Real Data";
     default:
       return scenarioType;
   }
@@ -345,21 +358,23 @@ export function getScenarioName(scenarioType: ScenarioType): string {
 export function getScenarioDescription(scenarioType: ScenarioType): string {
   switch (scenarioType) {
     case "three-tight-clusters":
-      return "Three tight clusters of emails with large gaps between them. Ideal with default setting (ideal=3).";
+      return "Three tight clusters of messages with large gaps between them. Ideal with default setting (ideal=3).";
     case "four-tight-clusters":
       return "Four tight clusters throughout the day. Score: 85% with ideal=3, perfect with ideal=4.";
     case "five-tight-clusters":
       return "Five tight clusters throughout the day. Score: 50% with ideal=3, perfect with ideal=5.";
     case "constant-checker":
-      return "Emails spread evenly throughout the day. Should produce low score (bad batching).";
+      return "Messages spread evenly throughout the day. Should produce low score (bad batching).";
     case "one-morning-burst":
       return "⚠️ METRIC WEAKNESS: One perfect batch produces CV=0 (looks bad) even though this is excellent batching.";
     case "two-emails-only":
       return "⚠️ METRIC WEAKNESS: Only one gap means SD=0, so CV=0 despite being well-batched.";
     case "random-chaos":
-      return "Random email times throughout the day with no intentional batching.";
+      return "Random message times throughout the day with no intentional batching.";
     case "high-volume-clusters":
-      return "⚠️ METRIC WEAKNESS: Same 3-cluster pattern as 'ideal' but with more emails produces different CV.";
+      return "⚠️ METRIC WEAKNESS: Same 3-cluster pattern as 'ideal' but with more messages produces different CV.";
+    case "real-data":
+      return "Real user interaction data from actual email and chat communications. Use the slider to explore different users.";
     default:
       return "";
   }

@@ -16,19 +16,19 @@ export function MetricComparisonCard({
   const hasThresholdData = thresholdClustering.clusterCount > 0;
   const hasDBSCANData = dbscanClustering.clusterCount > 0;
 
-  // Helper to get color based on score (0-1 scale)
+  // Helper to get color based on score (0-100 scale)
   const getScoreColor = (score: number | null) => {
     if (score === null) return "text-gray-700 bg-gray-50 border-gray-200";
-    if (score >= 0.85) return "text-green-700 bg-green-50 border-green-200";
-    if (score >= 0.5) return "text-yellow-700 bg-yellow-50 border-yellow-200";
+    if (score >= 85) return "text-green-700 bg-green-50 border-green-200";
+    if (score >= 50) return "text-yellow-700 bg-yellow-50 border-yellow-200";
     return "text-red-700 bg-red-50 border-red-200";
   };
 
-  // Helper to get interpretation (0-1 scale)
+  // Helper to get interpretation (0-100 scale)
   const getInterpretation = (score: number | null) => {
     if (score === null) return "No data";
-    if (score >= 0.85) return "Good batching";
-    if (score >= 0.5) return "Moderate batching";
+    if (score >= 85) return "Good batching";
+    if (score >= 50) return "Moderate batching";
     return "Poor batching";
   };
 
@@ -49,7 +49,7 @@ export function MetricComparisonCard({
         <div className="bg-yellow-50 border border-yellow-200 rounded p-4 text-yellow-800 mb-4">
           <p className="font-medium">Not enough data</p>
           <p className="text-sm mt-1">
-            Need at least 2 emails to calculate metrics. Currently have {emailCount} email(s).
+            Need at least 2 messages to calculate metrics. Currently have {emailCount} message(s).
           </p>
         </div>
       )}
@@ -69,7 +69,7 @@ export function MetricComparisonCard({
           {hasCVData ? (
             <>
               <div className={`border rounded p-3 mb-3 ${getScoreColor(cvGaps.normalizedScore)}`}>
-                <div className="text-2xl font-bold">{cvGaps.normalizedScore?.toFixed(2)}</div>
+                <div className="text-2xl font-bold">{cvGaps.normalizedScore?.toFixed(0)}</div>
                 <div className="text-xs mt-1">{getInterpretation(cvGaps.normalizedScore)}</div>
               </div>
 
@@ -118,7 +118,7 @@ export function MetricComparisonCard({
                 )}`}
               >
                 <div className="text-2xl font-bold">
-                  {thresholdClustering.score.toFixed(2)}
+                  {thresholdClustering.score.toFixed(0)}
                 </div>
                 <div className="text-xs mt-1">
                   {getInterpretation(thresholdClustering.score)}
@@ -174,7 +174,7 @@ export function MetricComparisonCard({
                 )}`}
               >
                 <div className="text-2xl font-bold">
-                  {dbscanClustering.score.toFixed(2)}
+                  {dbscanClustering.score.toFixed(0)}
                 </div>
                 <div className="text-xs mt-1">
                   {getInterpretation(dbscanClustering.score)}

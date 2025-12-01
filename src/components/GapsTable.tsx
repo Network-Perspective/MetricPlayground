@@ -39,7 +39,7 @@ export function GapsTable({ events, stats }: GapsTableProps) {
 
   return (
     <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
-      <h2 className="text-xl font-semibold mb-4">Email Timeline & Gaps</h2>
+      <h2 className="text-xl font-semibold mb-4">Message Timeline & Gaps</h2>
 
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
@@ -81,7 +81,7 @@ export function GapsTable({ events, stats }: GapsTableProps) {
 
         {hasMore && (
           <div className="mt-2 text-sm text-gray-500 italic text-center">
-            Showing first {displayLimit} of {sortedEvents.length} emails
+            Showing first {displayLimit} of {sortedEvents.length} messages
           </div>
         )}
       </div>

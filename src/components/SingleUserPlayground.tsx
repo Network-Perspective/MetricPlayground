@@ -5,6 +5,7 @@ import {
   getScenarioName,
   getScenarioDescription,
 } from "../logic/scenarios";
+import { getRealUserData } from "../logic/realData";
 import { computeAllMetrics } from "../logic/metric";
 import { MetricComparisonCard } from "./MetricComparisonCard";
 import { TimelineChart } from "./TimelineChart";
@@ -15,10 +16,23 @@ export function SingleUserPlayground() {
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioType>("three-tight-clusters");
   const [totalEmails, setTotalEmails] = useState(30);
+  const [personId, setPersonId] = useState(1); // For real-data scenario
+  const [selectedDate, setSelectedDate] = useState("2025-11-18"); // For real-data scenario
   const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
   const [idealClusters, setIdealClusters] = useState(3); // Ideal number of clusters
   const [userData, setUserData] = useState<UserDayData | null>(null);
   const [metrics, setMetrics] = useState<AllMetrics | null>(null);
+
+  // Available dates for real data
+  const availableDates = [
+    "2025-11-14",
+    "2025-11-17",
+    "2025-11-18",
+    "2025-11-19",
+    "2025-11-20",
+    "2025-11-21",
+    "2025-11-22",
+  ];
 
   // Available scenarios
   const scenarios: ScenarioType[] = [
@@ -30,14 +44,45 @@ export function SingleUserPlayground() {
     "two-emails-only",
     "random-chaos",
     "high-volume-clusters",
+    "real-data",
   ];
 
-  // Regenerate data when scenario, email count, threshold, or ideal clusters change
+  // Regenerate data when scenario, email count, person ID, date, threshold, or ideal clusters change
   useEffect(() => {
-    const newUserData = getScenario(selectedScenario, "User A", totalEmails);
-    setUserData(newUserData);
-    setMetrics(computeAllMetrics(newUserData, threshold, idealClusters));
-  }, [selectedScenario, totalEmails, threshold, idealClusters]);
+    const loadData = async () => {
+      let newUserData: UserDayData;
+
+      if (selectedScenario === "real-data") {
+        // Load real data asynchronously
+        try {
+          const fullUserData = await getRealUserData(personId);
+
+          // Filter events to only include the selected date
+          const filteredEvents = fullUserData.events.filter(event => {
+            const eventDate = event.timestamp.toISOString().split('T')[0];
+            return eventDate === selectedDate;
+          });
+
+          newUserData = {
+            userId: fullUserData.userId,
+            events: filteredEvents
+          };
+        } catch (error) {
+          console.error("Failed to load real data:", error);
+          // Fallback to empty data
+          newUserData = { userId: `person${personId}`, events: [] };
+        }
+      } else {
+        // Generate synthetic scenario data
+        newUserData = getScenario(selectedScenario, "User A", totalEmails);
+      }
+
+      setUserData(newUserData);
+      setMetrics(computeAllMetrics(newUserData, threshold, idealClusters));
+    };
+
+    loadData();
+  }, [selectedScenario, totalEmails, personId, selectedDate, threshold, idealClusters]);
 
   const handleRecalculate = () => {
     if (userData) {
@@ -47,13 +92,13 @@ export function SingleUserPlayground() {
 
   return (
     <div className="space-y-6">
-      {/* Header 
+      {/* Header
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
           Single User Playground
         </h1>
         <p className="text-gray-600 mt-1">
-          Explore how different email patterns affect the CV-of-gaps batching metric
+          Explore how different message patterns affect the CV-of-gaps batching metric
         </p>
       </div>*/}
 
@@ -84,29 +129,78 @@ export function SingleUserPlayground() {
             </select>
           </div>
 
-          {/* Total Emails Slider */}
-          <div>
-            <label
-              htmlFor="totalEmails"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Total Emails: {totalEmails}
-            </label>
-            <input
-              id="totalEmails"
-              type="range"
-              min="2"
-              max="150"
-              value={totalEmails}
-              onChange={(e) => setTotalEmails(parseInt(e.target.value))}
-              disabled={selectedScenario === "two-emails-only"}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
-              <span>2</span>
-              <span>150</span>
+          {/* Total Messages Slider (for synthetic scenarios) or Person ID + Date Sliders (for real data) */}
+          {selectedScenario === "real-data" ? (
+            <>
+              <div>
+                <label
+                  htmlFor="personId"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Person ID: person{personId}
+                  {userData && ` (${userData.events.length} sent message${userData.events.length !== 1 ? 's' : ''})`}
+                </label>
+                <input
+                  id="personId"
+                  type="range"
+                  min="1"
+                  max="30"
+                  value={personId}
+                  onChange={(e) => setPersonId(parseInt(e.target.value))}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>person1</span>
+                  <span>person30</span>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="selectedDate"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Date: {selectedDate}
+                </label>
+                <input
+                  id="selectedDate"
+                  type="range"
+                  min="0"
+                  max={availableDates.length - 1}
+                  value={availableDates.indexOf(selectedDate)}
+                  onChange={(e) => setSelectedDate(availableDates[parseInt(e.target.value)])}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>{availableDates[0]}</span>
+                  <span>{availableDates[availableDates.length - 1]}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <label
+                htmlFor="totalEmails"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Total Messages: {totalEmails}
+              </label>
+              <input
+                id="totalEmails"
+                type="range"
+                min="2"
+                max="150"
+                value={totalEmails}
+                onChange={(e) => setTotalEmails(parseInt(e.target.value))}
+                disabled={selectedScenario === "two-emails-only"}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              />
+              <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <span>2</span>
+                <span>150</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Clustering Configuration */}
@@ -134,7 +228,7 @@ export function SingleUserPlayground() {
               <span>60 min</span>
             </div>
             <p className="text-xs text-gray-600 mt-2">
-              Emails separated by more than {threshold} minutes will be in separate clusters.
+              Messages separated by more than {threshold} minutes will be in separate clusters.
             </p>
           </div>
 
@@ -164,7 +258,7 @@ export function SingleUserPlayground() {
               <span>5</span>
             </div>
             <p className="text-xs text-gray-600 mt-2">
-              Target number of email batches per day. Score: 100% at ideal, 85% at +1, 50% at +2, 20% at +3. Default: 3.
+              Target number of message batches per day. Score: 100% at ideal, 85% at +1, 50% at +2, 20% at +3. Default: 3.
             </p>
           </div>
         </div>
@@ -190,13 +284,13 @@ export function SingleUserPlayground() {
       {/* Display Panels */}
       {userData && metrics && (
         <>
-          {/* Metric Comparison */}
-          <MetricComparisonCard metrics={metrics} emailCount={userData.events.length} />
-
           {/* Timeline Chart */}
           {userData.events.length > 0 && (
             <TimelineChart events={userData.events} />
           )}
+
+          {/* Metric Comparison */}
+          <MetricComparisonCard metrics={metrics} emailCount={userData.events.length} />
 
           {/* Cluster Details Tables */}
           {metrics.thresholdClustering.clusterCount > 0 && (

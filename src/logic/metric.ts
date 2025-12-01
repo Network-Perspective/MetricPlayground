@@ -54,9 +54,9 @@ export function computeGapStats(userDay: UserDayData): GapStats {
   // Calculate CV (coefficient of variation)
   const cv = meanGap === 0 ? 0 : sdGap / meanGap;
 
-  // Normalize score to 0-1 scale for visualization
+  // Normalize score to 0-100 scale for visualization
   // Treat CV >= 3 as "max batched"
-  const normalizedScore = Math.min(cv / 3, 1);
+  const normalizedScore = Math.min(cv / 3, 1) * 100;
 
   return {
     gapsMinutes,
@@ -121,29 +121,29 @@ export function computeGroupStats(userDays: UserDayData[]): {
 
 /**
  * Calculate cluster score based on ideal number of clusters
- * - At or below ideal: 100%
- * - 1 above ideal: 85%
- * - 2 above ideal: 50%
- * - 3 above ideal: 20%
+ * - At or below ideal: 100
+ * - 1 above ideal: 85
+ * - 2 above ideal: 50
+ * - 3 above ideal: 20
  */
 function calculateClusterScore(clusterCount: number, idealClusters: number): number {
   if (clusterCount <= idealClusters) {
-    return 1.0;
+    return 100;
   }
 
   const excess = clusterCount - idealClusters;
 
   // Specific scoring based on requirements
-  if (excess === 1) return 0.85;
-  if (excess === 2) return 0.50;
-  if (excess === 3) return 0.20;
+  if (excess === 1) return 85;
+  if (excess === 2) return 50;
+  if (excess === 3) return 20;
 
   // For more than 3 excess clusters, continue declining
   if (excess >= 4) {
-    return Math.max(0.05, 0.20 * Math.pow(0.5, excess - 3));
+    return Math.max(5, 20 * Math.pow(0.5, excess - 3));
   }
 
-  return 0.0;
+  return 0;
 }
 
 /**

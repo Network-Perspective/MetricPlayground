@@ -13,16 +13,16 @@ function App() {
       <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <h1 className="text-3xl font-bold text-gray-900">
-            Email Batching Playground
+            Message Batching Playground
           </h1>
           <p className="text-gray-600 mt-2">
-            Interactive prototype to test the CV-of-gaps email batching metric
+            Interactive prototype to test the CV-of-gaps message batching metric
           </p>
         </div>
       </header>
 
-      {/* Tab Navigation - hidden for now, keeping Single User as default */}
-      <div className="hidden bg-white border-b border-gray-200">
+      {/* Tab Navigation */}
+      <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex space-x-8" aria-label="Tabs">
             <button
@@ -69,9 +69,9 @@ function App() {
                 About the Metric
               </h3>
               <p className="text-sm text-gray-600">
-                The <strong>CV of Time Gaps</strong> metric measures email batching behavior by
+                The <strong>CV of Time Gaps</strong> metric measures message batching behavior by
                 calculating the Coefficient of Variation (CV = Standard Deviation / Mean) of the
-                time gaps between consecutive emails.
+                time gaps between consecutive messages.
               </p>
             </div>
 
@@ -86,14 +86,14 @@ function App() {
                 </li>
                 <li>
                   <strong>Low CV (below 0.8):</strong> Uniform gaps = poor batching
-                  (constant email checking)
+                  (constant message checking)
                 </li>
               </ul>
             </div>
 
             <div className="pt-4 border-t border-gray-200">
               <p className="text-xs text-gray-500">
-                This is a prototype for testing email batching metrics. The scenarios include
+                This is a prototype for testing message batching metrics. The scenarios include
                 examples that demonstrate both strengths and weaknesses of the CV-of-gaps approach.
               </p>
             </div>

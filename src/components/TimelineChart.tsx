@@ -57,7 +57,7 @@ export function TimelineChart({ events }: TimelineChartProps) {
 
   return (
     <div className="bg-white border border-gray-300 rounded-lg p-6 shadow-sm">
-      <h2 className="text-xl font-semibold mb-4">Email Timeline</h2>
+      <h2 className="text-xl font-semibold mb-4">Message Timeline</h2>
 
       <ResponsiveContainer width="100%" height={200}>
         <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
@@ -106,7 +106,7 @@ export function TimelineChart({ events }: TimelineChartProps) {
       </ResponsiveContainer>
 
       <p className="text-xs text-gray-600 mt-2">
-        Each point represents an email sent. The chart shows when emails are sent throughout the day.
+        Each point represents a message sent. The chart shows when messages are sent throughout the day.
       </p>
     </div>
   );

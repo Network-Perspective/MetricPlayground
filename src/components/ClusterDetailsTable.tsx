@@ -44,7 +44,7 @@ export function ClusterDetailsTable({ clusterStats }: ClusterDetailsTableProps) 
           {clusterCount} cluster{clusterCount !== 1 ? "s" : ""}
           {algorithm === "dbscan" && noiseEmailCount !== undefined && noiseEmailCount > 0 && (
             <span className="ml-2 text-orange-600">
-              ({noiseEmailCount} noise email{noiseEmailCount !== 1 ? "s" : ""})
+              ({noiseEmailCount} noise message{noiseEmailCount !== 1 ? "s" : ""})
             </span>
           )}
         </div>
@@ -64,7 +64,7 @@ export function ClusterDetailsTable({ clusterStats }: ClusterDetailsTableProps) 
                 End Time
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                # Emails
+                # Messages
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Duration
