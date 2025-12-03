@@ -4,6 +4,7 @@ import {
   getScenario,
   getScenarioName,
   getScenarioDescription,
+  addRandomBackgroundMessages,
 } from "../logic/scenarios";
 import { getRealUserData } from "../logic/realData";
 import { computeAllMetrics } from "../logic/metric";
@@ -16,6 +17,7 @@ export function SingleUserPlayground() {
   const [selectedScenario, setSelectedScenario] =
     useState<ScenarioType>("three-tight-clusters");
   const [totalEmails, setTotalEmails] = useState(30);
+  const [backgroundMessages, setBackgroundMessages] = useState(0); // Random background noise
   const [personId, setPersonId] = useState(1); // For real-data scenario
   const [selectedDate, setSelectedDate] = useState("2025-11-18"); // For real-data scenario
   const [threshold, setThreshold] = useState(15); // Minutes threshold for clustering
@@ -47,7 +49,7 @@ export function SingleUserPlayground() {
     "real-data",
   ];
 
-  // Regenerate data when scenario, email count, person ID, date, threshold, or ideal clusters change
+  // Regenerate data when scenario, email count, background messages, person ID, date, threshold, or ideal clusters change
   useEffect(() => {
     const loadData = async () => {
       let newUserData: UserDayData;
@@ -77,12 +79,17 @@ export function SingleUserPlayground() {
         newUserData = getScenario(selectedScenario, "User A", totalEmails);
       }
 
+      // Add random background messages if requested (for synthetic data only)
+      if (selectedScenario !== "real-data" && backgroundMessages > 0) {
+        newUserData = addRandomBackgroundMessages(newUserData, backgroundMessages);
+      }
+
       setUserData(newUserData);
       setMetrics(computeAllMetrics(newUserData, threshold, idealClusters));
     };
 
     loadData();
-  }, [selectedScenario, totalEmails, personId, selectedDate, threshold, idealClusters]);
+  }, [selectedScenario, totalEmails, backgroundMessages, personId, selectedDate, threshold, idealClusters]);
 
   const handleRecalculate = () => {
     if (userData) {
@@ -202,6 +209,34 @@ export function SingleUserPlayground() {
             </div>
           )}
         </div>
+
+        {/* Background Messages Slider (only for synthetic scenarios) */}
+        {selectedScenario !== "real-data" && (
+          <div className="mt-6">
+            <label
+              htmlFor="backgroundMessages"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Random Background Messages: {backgroundMessages}
+            </label>
+            <input
+              id="backgroundMessages"
+              type="range"
+              min="0"
+              max="50"
+              value={backgroundMessages}
+              onChange={(e) => setBackgroundMessages(parseInt(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>0</span>
+              <span>50</span>
+            </div>
+            <p className="text-xs text-gray-600 mt-2">
+              Add random messages throughout the day to simulate realistic noise and test metric robustness.
+            </p>
+          </div>
+        )}
 
         {/* Clustering Configuration */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">

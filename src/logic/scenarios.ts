@@ -17,6 +17,38 @@ function getBaseDate(): Date {
 }
 
 /**
+ * Add random background messages to existing user data
+ * Spreads messages randomly across the work day (6 AM to 8 PM = 840 minutes)
+ */
+export function addRandomBackgroundMessages(
+  userData: UserDayData,
+  numBackgroundMessages: number
+): UserDayData {
+  if (numBackgroundMessages === 0) {
+    return userData;
+  }
+
+  const base = getBaseDate();
+  const backgroundEvents = [];
+
+  // Generate random messages between 0 and 840 minutes (6 AM to 8 PM)
+  for (let i = 0; i < numBackgroundMessages; i++) {
+    const randomOffset = Math.random() * 840; // 14 hours = 840 minutes
+    backgroundEvents.push({ timestamp: minutesToDate(base, randomOffset) });
+  }
+
+  // Combine and sort all events by timestamp
+  const allEvents = [...userData.events, ...backgroundEvents].sort(
+    (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
+  );
+
+  return {
+    userId: userData.userId,
+    events: allEvents,
+  };
+}
+
+/**
  * Three tight clusters - the "ideal" batching pattern
  * Demonstrates what the client considers good behavior
  * Cluster times: 7:00, 11:00, 15:00
